@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Assist</title>
+    <style>
+        :root {
+            --ink: #1d2329;
+            --muted: #5f6b75;
+            --brand: #0f766e;
+            --accent: #f59e0b;
+            --surface: #ffffff;
+            --surface-2: #f4f7f6;
+            --border: #e2e6e8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Trebuchet MS", "Lucida Sans Unicode", "Verdana", sans-serif;
+            background: linear-gradient(135deg, #f6f7f2 0%, #edf4f0 45%, #fff3e6 100%);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 10% 20%, rgba(15, 118, 110, 0.15), transparent 40%),
+                        radial-gradient(circle at 80% 10%, rgba(245, 158, 11, 0.12), transparent 45%),
+                        radial-gradient(circle at 40% 90%, rgba(15, 118, 110, 0.08), transparent 45%);
+            pointer-events: none;
+        }
+
+        .app {
+            width: min(1200px, 96vw);
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+            position: relative;
+            animation: floatIn 0.6s ease;
+        }
+
+        header {
+            padding: 22px 28px;
+            background: linear-gradient(120deg, #0f766e, #129a8a);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        header .title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
+        header .subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 24px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toolbar label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        select, input {
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+        }
+
+        .status {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--muted);
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid var(--border);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            min-height: 70vh;
+        }
+
+        .chat-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            background: #fff;
+        }
+
+        .quick-actions button,
+        .toolbar button,
+        .composer button {
+            border: none;
+            background: var(--brand);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .quick-actions button {
+            background: #f1f5f3;
+            color: var(--ink);
+            border: 1px solid var(--border);
+        }
+
+        .quick-actions button:hover,
+        .toolbar button:hover,
+        .composer button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(15, 23, 42, 0.12);
+        }
+
+        .messages {
+            flex: 1;
+            padding: 18px 24px;
+            overflow-y: auto;
+            background: #fff;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 12px;
+            animation: popIn 0.18s ease;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            padding: 10px 14px;
+            border-radius: 16px;
+            max-width: 70%;
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.user .bubble {
+            background: var(--brand);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot .bubble {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            border-bottom-left-radius: 4px;
+        }
+
+        .composer {
+            display: flex;
+            gap: 10px;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            background: #fafafa;
+        }
+
+        .composer input {
+            flex: 1;
+        }
+
+        .services-panel {
+            border-left: 1px solid var(--border);
+            background: var(--surface-2);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .services-panel h3 {
+            font-size: 14px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .service-item {
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.05);
+        }
+
+        .service-item h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .service-item p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        @keyframes floatIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .services-panel {
+                border-left: none;
+                border-top: 1px solid var(--border);
+            }
+
+            .bubble {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div>
+                <div class="title">Banking Assist</div>
+                <div class="subtitle">Local Ollama responses with fast tool data</div>
+            </div>
+            <div class="subtitle">Demo customers and services</div>
+        </header>
+
+        <div class="toolbar">
+            <label for="customerSelect">Customer</label>
+            <select id="customerSelect"></select>
+            <button type="button" id="reloadBtn">Reload</button>
+            <div class="status" id="connectionStatus">Connecting</div>
+        </div>
+
+        <div class="content">
+            <div class="chat-panel">
+                <div class="quick-actions" id="quickActions"></div>
+                <div class="messages" id="messages"></div>
+                <div class="composer">
+                    <input id="messageInput" type="text" placeholder="Type a request..." />
+                    <button id="sendBtn" type="button">Send</button>
+                </div>
+            </div>
+
+            <aside class="services-panel">
+                <h3>Services</h3>
+                <div id="servicesList"></div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        let ws;
+        let activeCustomer = null;
+        const chatHistory = {};
+
+        function saveChat() {
+            if (!activeCustomer) return;
+            const messages = document.getElementById("messages");
+            chatHistory[activeCustomer] = messages.innerHTML;
+        }
+
+        function loadChat(customerId) {
+            const messages = document.getElementById("messages");
+            if (!customerId) {
+                messages.innerHTML = "";
+                return;
+            }
+            messages.innerHTML = chatHistory[customerId] || "";
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        const quickActions = [
+            { label: "Balance", message: "Balance" },
+            { label: "Recent 10", message: "Recent 10 transactions" },
+            { label: "Dispute last", message: "Dispute last charge" },
+            { label: "Freeze card", message: "Freeze my card" },
+            { label: "Loan EMI", message: "Loan EMI status" },
+            { label: "Wrong EMI", message: "EMI charged after loan closure" },
+            { label: "Branch/ATM", message: "Find a branch or ATM" },
+            { label: "Request status", message: "Service request status" },
+            { label: "Update contact", message: "Update my email to demo.customer@example.com" },
+            { label: "Services", message: "Show services" }
+        ];
+
+        function addMessage(text, type) {
+            const messages = document.getElementById("messages");
+            const messageEl = document.createElement("div");
+            messageEl.className = `message ${type}`;
+            const bubble = document.createElement("div");
+            bubble.className = "bubble";
+            bubble.textContent = text;
+            messageEl.appendChild(bubble);
+            messages.appendChild(messageEl);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function createStreamBubble(id) {
+            const messages = document.getElementById("messages");
+            const messageEl = document.createElement("div");
+            messageEl.className = "message bot";
+            messageEl.dataset.id = id;
+            const bubble = document.createElement("div");
+            bubble.className = "bubble";
+            bubble.textContent = "";
+            messageEl.appendChild(bubble);
+            messages.appendChild(messageEl);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function appendStream(id, delta) {
+            const messageEl = document.querySelector(`.message.bot[data-id='${id}'] .bubble`);
+            if (!messageEl) return;
+            messageEl.textContent += delta;
+            const messages = document.getElementById("messages");
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function connectWebSocket() {
+            const wsUrl = `ws://${location.host}/ws`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                document.getElementById("connectionStatus").textContent = "Connected";
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === "ack") {
+                    addMessage(data.message, "bot");
+                }
+                if (data.type === "bot") {
+                    addMessage(data.message, "bot");
+                }
+                if (data.type === "bot_start") {
+                    createStreamBubble(data.id);
+                }
+                if (data.type === "bot_stream") {
+                    appendStream(data.id, data.delta);
+                }
+                if (data.type === "status") {
+                    document.getElementById("connectionStatus").textContent = "Connected";
+                }
+            };
+
+            ws.onclose = () => {
+                document.getElementById("connectionStatus").textContent = "Reconnecting";
+                setTimeout(connectWebSocket, 1000);
+            };
+        }
+
+        function sendMessage(message) {
+            if (!message || !ws || ws.readyState !== WebSocket.OPEN) {
+                return;
+            }
+            addMessage(message, "user");
+            ws.send(JSON.stringify({
+                message: message,
+                customer_id: activeCustomer
+            }));
+        }
+
+        async function loadCustomers() {
+            const select = document.getElementById("customerSelect");
+            const previousCustomer = activeCustomer;
+            saveChat();
+            select.innerHTML = "";
+            const response = await fetch("/api/customers");
+            const customers = await response.json();
+            customers.forEach((customer) => {
+                const option = document.createElement("option");
+                option.value = customer.id;
+                option.textContent = `${customer.id} - ${customer.full_name}`;
+                select.appendChild(option);
+            });
+            if (customers.length > 0) {
+                const keepPrevious = previousCustomer && customers.some((c) => c.id === previousCustomer);
+                activeCustomer = keepPrevious ? previousCustomer : customers[0].id;
+                select.value = activeCustomer;
+                loadChat(activeCustomer);
+            } else {
+                activeCustomer = null;
+                loadChat(null);
+            }
+        }
+
+        async function loadServices() {
+            const container = document.getElementById("servicesList");
+            container.innerHTML = "";
+            const response = await fetch("/api/services");
+            const services = await response.json();
+            services.forEach((service) => {
+                const card = document.createElement("div");
+                card.className = "service-item";
+                const title = document.createElement("h4");
+                title.textContent = service.name;
+                const desc = document.createElement("p");
+                desc.textContent = service.description;
+                card.appendChild(title);
+                card.appendChild(desc);
+                container.appendChild(card);
+            });
+        }
+
+        function renderQuickActions() {
+            const container = document.getElementById("quickActions");
+            container.innerHTML = "";
+            quickActions.forEach((action) => {
+                const button = document.createElement("button");
+                button.textContent = action.label;
+                button.addEventListener("click", () => sendMessage(action.message));
+                container.appendChild(button);
+            });
+        }
+
+        document.getElementById("sendBtn").addEventListener("click", () => {
+            const input = document.getElementById("messageInput");
+            const message = input.value.trim();
+            if (message) {
+                sendMessage(message);
+                input.value = "";
+            }
+        });
+
+        document.getElementById("messageInput").addEventListener("keypress", (event) => {
+            if (event.key === "Enter") {
+                document.getElementById("sendBtn").click();
+            }
+        });
+
+        document.getElementById("customerSelect").addEventListener("change", (event) => {
+            saveChat();
+            activeCustomer = event.target.value;
+            loadChat(activeCustomer);
+        });
+
+        document.getElementById("reloadBtn").addEventListener("click", async () => {
+            await loadCustomers();
+            await loadServices();
+        });
+
+        renderQuickActions();
+        loadCustomers();
+        loadServices();
+        connectWebSocket();
+    </script>
+</body>
+</html>
